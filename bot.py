@@ -13,7 +13,12 @@ from dotenv import load_dotenv
 from loguru import logger
 
 from pipecat.audio.vad.silero import SileroVADAnalyzer, VADParams
-from pipecat.frames.frames import LLMRunFrame, TextFrame, LLMMessagesFrame, AudioRawFrame
+from pipecat.frames.frames import (
+    LLMRunFrame,
+    TextFrame,
+    LLMContextUserTurnFrame,
+    AudioRawFrame,
+)
 from pipecat.pipeline.pipeline import Pipeline
 from pipecat.pipeline.runner import PipelineRunner
 from pipecat.pipeline.task import PipelineParams, PipelineTask
@@ -106,7 +111,7 @@ class ThinkingProcessor(FrameProcessor):
         await super().process_frame(frame, direction)
         
         # Detect end of user turn (LLMMessagesFrame means VAD triggered and user text is aggregated)
-        if isinstance(frame, LLMMessagesFrame):
+        if isinstance(frame, LLMContextUserTurnFrame):
             if self._thinking_sounds:
                 # Pick a random sound
                 audio_bytes = random.choice(self._thinking_sounds)
